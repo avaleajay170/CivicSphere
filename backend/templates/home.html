@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicSphere | Pune Municipal Corporation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --pmc-maroon: #8e2157;
+            --pmc-gold: #f3af3d;
+            --bg-light: #f4f7f6;
+            --text-dark: #2d3436;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); scroll-behavior: smooth; }
+
+        /* --- UNIFIED HEADER & NAV --- */
+        .main-header {
+            background: white;
+            padding: 5px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--pmc-maroon);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .pmc-logo {
+        height: 120px;      /* reduce more if needed: 60px */
+        width: auto;
+        object-fit: contain;
+    }
+        .logo-box h2 { font-size: 1.1rem; color: var(--pmc-maroon); font-weight: 800; line-height: 1; }
+        .logo-box p { font-size: 0.65rem; color: #636e72; text-transform: uppercase; font-weight: 600; }
+
+        .nav-links ul { list-style: none; display: flex; align-items: center; gap: 10px; }
+        .nav-links ul li a {
+            padding: 10px 15px;
+            color: var(--pmc-maroon);
+            text-decoration: none;
+            font-size: 0.rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: 0.3s;
+            border-radius: 5px;
+        }
+        .nav-links ul li a:hover { background: var(--pmc-maroon); color: white; }
+
+        /* --- HERO SECTION (Adjusted for Fit) --- */
+        .hero {
+            width: 100%;
+            height: 795px; /* Adjusted height to fit wide skyline better */
+            background: linear-gradient(rgba(142,33,87,0.1), rgba(0,0,0,0.4)), 
+                        url("{{ url_for('static', filename='images/CivicShpere_BG.png') }}");
+            background-size: 100% 100%; /* Force fits the entire image into the box */
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center; 
+            color: white; 
+            text-align: center;
+            padding: 0 20px;
+        }
+        .hero h2 { font-size: 3.5rem; margin-bottom: 10px; text-shadow: 2px 2px 15px rgba(0,0,0,0.6); }
+        .hero p { font-size: 1.3rem; font-weight: 400; max-width: 800px; line-height: 1.5; text-shadow: 1px 1px 10px rgba(0,0,0,0.5); }
+
+        /* --- CONTENT SECTIONS --- */
+        .content-section { padding: 80px 10%; background: white; }
+        .grid-info { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+        .info-text h3 { color: var(--pmc-maroon); font-size: 2.2rem; margin-bottom: 20px; border-left: 6px solid var(--pmc-gold); padding-left: 20px; }
+        .info-text p { margin-bottom: 20px; line-height: 1.8; color: #444; font-size: 1.05rem; }
+        
+        /* --- PORTAL CARDS --- */
+        .portal-bg { padding: 80px 10%; background: #f0f2f5; text-align: center; }
+        .portal-bg h2 { margin-bottom: 40px; color: var(--pmc-maroon); font-size: 2.5rem; font-weight: 800; }
+        .login-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .card {
+            background: white; padding: 50px 40px; border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.06); transition: all 0.4s ease;
+            border-bottom: 5px solid transparent;
+        }
+        .card:hover { transform: translateY(-12px); border-bottom-color: var(--pmc-gold); }
+        .login-btn {
+            display: inline-block; padding: 14px 40px; background: var(--pmc-maroon);
+            color: white; text-decoration: none; border-radius: 50px;
+            font-weight: 700; margin-top: 25px; transition: 0.3s;
+        }
+        .login-btn:hover { background: var(--pmc-gold); color: black; }
+
+        footer { background: #1a1a1a; color: #999; padding: 60px 10%; text-align: center; }
+
+        @media (max-width: 992px) {
+            .main-header { flex-direction: column; gap: 10px; padding: 15px; }
+            .grid-info { grid-template-columns: 1fr; }
+            .hero { height: 300px; }
+            .hero h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo-area">
+            <img src="{{ url_for('static', filename='images/PMC_LOGO.jpg') }}" class="pmc-logo">
+
+            <div class="logo-box">
+                <h1>पुणे महानगरपालिका</h1>
+                <p>Pune Municipal Corporation</p>
+            </div>
+        </div>
+
+        <nav class="nav-links">
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About Pune</a></li>
+                <li><a href="#portals">Logins</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><div id="google_translate_element"></div></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <h2>Queen of Deccan</h2>
+        <p>Cultural Capital of Maharashtra. Welcome to the official civic engagement portal of Pune.</p>
+        <a href="#portals" class="login-btn" style="background: var(--pmc-gold); color: #000; margin-top: 30px;">Access Services</a>
+    </section>
+
+    <section class="content-section" id="about">
+        <div class="grid-info">
+            <div class="info-text">
+                <h3>Heritage & Excellence</h3>
+                <p>Pune is the seventh most populous city in India and the second largest in the state of Maharashtra. Known as the "Oxford of the East" due to its world-class educational institutions, it is a city where tradition meets technology.</p>
+                <p>Strategically located on the Deccan plateau, the city serves as a critical link between the coastal regions and the interior of the peninsula, surrounded by the majestic Sahyadri mountains.</p>
+            </div>
+            <div class="info-img">
+                <img src="https://images.unsplash.com/photo-1574441000108-e8774786650b?auto=format&fit=crop&w=800&q=80" alt="Pune Growth" style="width: 100%; border-radius: px; box-shadow: 20px 20px 0 var(--pmc-gold);">
+            </div>
+        </div>
+    </section>
+
+    <section class="portal-bg" id="portals">
+        <h2>Administrative & Citizen Access</h2>
+        <div class="login-grid">
+            <div class="card">
+                <i class="fa-solid fa-people-roof" style="font-size: 3rem; color: var(--pmc-maroon);"></i>
+                <h4>Citizen</h4>
+                <p>Report civic issues and track resolution in real-time.</p>
+                <a href="/login" class="login-btn">Citizen Login</a>
+
+            </div>
+            <div class="card">
+                <i class="fa-solid fa-user-shield" style="font-size: 3rem; color: var(--pmc-maroon);"></i>
+                <h4>Ward Admin</h4>
+                <p>Dashboard for managing local grievances and field staff.</p>
+                <a href="/login" class="login-btn">Ward Admin login</a>
+            </div>
+            <div class="card">
+                <i class="fa-solid fa-building-columns" style="font-size: 3rem; color: var(--pmc-maroon);"></i>
+                <h4>PMC Admin</h4>
+                <p>City-wide analytics and administrative control.</p>
+                <a href="/login" class="login-btn">PMC Admin Login</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Pune Municipal Corporation | CivicSphere Redressal Platform</p>
+    </footer>
+
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,mr,hi',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>

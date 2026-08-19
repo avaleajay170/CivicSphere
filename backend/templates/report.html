@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicSphere | Professional Report Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-body: #f8fafc;
+            --bg-sidebar: #0f172a;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-mute: #64748b;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-sidebar);
+            color: white;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 2.5rem;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-item.active, .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 2.5rem;
+            max-width: 1200px;
+        }
+
+        .header-box {
+            margin-bottom: 2rem;
+        }
+
+        .header-box h1 { font-size: 1.8rem; font-weight: 700; }
+        .header-box p { color: var(--text-mute); }
+
+        /* --- REPORT GRID --- */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #f1f5f9;
+            font-family: inherit;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* --- CAMERA STYLING --- */
+        .video-container {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid var(--border);
+        }
+
+        #video, #preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .btn-capture {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            width: 100%;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* --- LOCATION BADGE --- */
+        .location-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-submit {
+            background: var(--bg-sidebar);
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .grid-layout { grid-template-columns: 1fr; }
+            .sidebar { width: 80px; padding: 2rem 0.5rem; }
+            .sidebar span { display: none; }
+            .main-content { margin-left: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <a href="#" class="logo">
+        <i class="fa-solid fa-city"></i> <span>CivicSphere</span>
+    </a>
+    <nav>
+        <a href="/citizen-dashboard" class="nav-item">
+            <i class="fa-solid fa-gauge"></i> <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item active">
+            <i class="fa-solid fa-bullhorn"></i> <span>Report Issue</span>
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fa-solid fa-clock-rotate-left"></i> <span>My Reports</span>
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fa-solid fa-user"></i> <span>Profile</span>
+        </a>
+    </nav>
+</aside>
+
+<main class="main-content">
+    <div class="header-box">
+        <h1>Report Civic Issue</h1>
+        <p>Your report helps Pune Municipal Corporation act faster.</p>
+    </div>
+
+    <div class="grid-layout">
+        <div class="card">
+            <label>Issue Category</label>
+            <select id="category" class="form-control">
+                <option value="">-- Select Issue --</option>
+                <option value="Pothole">🕳️ Pothole / Road Damage</option>
+                <option value="Garbage">🚮 Garbage Accumulation</option>
+                <option value="Drainage">🚿 Drainage / Sewer Leakage</option>
+                <option value="Street Light">💡 Street Light Not Working</option>
+                <option value="Manhole">🚧 Open Manhole</option>
+                <option value="Other">🛠️ Other Civic Issue</option>
+            </select>
+
+            <label>Description</label>
+            <textarea id="description" class="form-control" rows="4" placeholder="Briefly describe the situation..."></textarea>
+
+            <label>Location Verification</label>
+            <div id="locationStatus" class="location-status">
+                <i class="fa-solid fa-spinner fa-spin"></i> Verifying location...
+            </div>
+
+            <label>Assembly Constituency</label>
+            <input type="text" id="searchBox" class="form-control" placeholder="Search constituency..." onkeyup="filterConstituencies()" disabled>
+            <select id="constituency" class="form-control" disabled>
+                <option value="">-- Select Constituency --</option>
+            </select>
+
+            <button onclick="submitComplaint()" class="btn-submit">
+                Submit Report to PMC
+            </button>
+            <p id="msg" style="text-align: center; margin-top: 10px; font-weight: 600;"></p>
+        </div>
+
+        <div class="card">
+            <label>Live Evidence Capture</label>
+            <div class="video-container">
+                <video id="video" autoplay></video>
+                <canvas id="canvas" style="display:none;"></canvas>
+                <img id="preview" style="display:none;">
+            </div>
+            
+            <button onclick="capturePhoto()" class="btn-capture">
+                <i class="fa-solid fa-camera"></i> Capture Photo
+            </button>
+
+            <div style="margin-top: 2rem; padding: 1rem; background: #e0e7ff; border-radius: 12px; color: #4338ca; font-size: 0.85rem;">
+                <i class="fa-solid fa-circle-info"></i> 
+                <strong>Note:</strong> Professional reports require a live photo to ensure authenticity and prevent spam.
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+// ========================================
+// GLOBAL STATE
+// ========================================
+let imageData = "";
+let latitude = null;
+let longitude = null;
+let locationVerified = false;
+let cameraStream = null;
+let cameraReady = false;
+
+// ========================================
+// WAIT FOR DOM READY
+// ========================================
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("🚀 DOM ready, initializing...");
+    initCamera();
+    initLocation();
+});
+
+// ========================================
+// CAMERA INITIALIZATION
+// ========================================
+async function initCamera() {
+    console.log("📷 [Camera] Starting initialization...");
+
+    // Check browser support
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.error("❌ [Camera] getUserMedia not supported in this browser");
+        alert("Camera API not supported. Please use Chrome, Firefox, or Edge.");
+        return;
+    }
+
+    try {
+        console.log("📷 [Camera] Requesting camera access...");
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            }
+        });
+
+        console.log("✅ [Camera] Access granted");
+        cameraStream = stream;
+        cameraReady = true;
+
+        const video = document.getElementById("video");
+        video.srcObject = stream;
+
+        await video.play();
+        console.log("✅ [Camera] Video playing");
+
+    } catch (error) {
+        console.error("❌ [Camera] Error:", error);
+        console.error("❌ [Camera] Error name:", error.name);
+        console.error("❌ [Camera] Error message:", error.message);
+
+        cameraReady = false;
+        let errorMsg = "Camera Error: ";
+
+        switch(error.name) {
+            case 'NotAllowedError':
+                errorMsg += "Permission denied. Click the camera icon in address bar and select 'Allow'.";
+                console.log("💡 [Camera] User denied permission or browser blocked");
+                break;
+            case 'NotFoundError':
+                errorMsg += "No camera found on this device.";
+                console.log("💡 [Camera] No camera device detected");
+                break;
+            case 'NotReadableError':
+                errorMsg += "Camera is already in use by another application. Close other apps using the camera.";
+                console.log("💡 [Camera] Device in use");
+                break;
+            case 'OverconstrainedError':
+                errorMsg += "Camera doesn't support requested resolution.";
+                console.log("💡 [Camera] Constraints not satisfied");
+                break;
+            case 'SecurityError':
+                errorMsg += "Camera access blocked by browser security policy.";
+                console.log("💡 [Camera] Security error - check HTTPS/localhost");
+                break;
+            default:
+                errorMsg += error.message || "Unknown error occurred.";
+        }
+
+        alert(errorMsg);
+    }
+}
+
+// ========================================
+// CAPTURE PHOTO
+// ========================================
+function capturePhoto() {
+    console.log("📸 [Camera] Attempting to capture photo...");
+
+    if (!cameraReady) {
+        alert("❌ Camera not ready. Please allow camera access first.");
+        console.error("❌ [Camera] Capture failed - camera not initialized");
+        return;
+    }
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const preview = document.getElementById("preview");
+
+    if (!video.videoWidth || !video.videoHeight) {
+        alert("❌ Camera not ready. Please wait a moment and try again.");
+        console.error("❌ [Camera] Video dimensions not available:", {
+            width: video.videoWidth,
+            height: video.videoHeight
+        });
+        return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+
+    imageData = canvas.toDataURL("image/jpeg", 0.8);
+    preview.src = imageData;
+    preview.style.display = "block";
+    video.style.display = "none";
+
+    console.log("✅ [Camera] Photo captured successfully");
+    console.log("📊 [Camera] Image size:", Math.round(imageData.length / 1024), "KB");
+}
+
+// ========================================
+// GEOLOCATION
+// ========================================
+function initLocation() {
+    console.log("📍 [Location] Starting detection...");
+
+    const statusDiv = document.getElementById("locationStatus");
+
+    if (!navigator.geolocation) {
+        console.error("❌ [Location] Geolocation not supported");
+        statusDiv.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Geolocation not supported in this browser';
+        statusDiv.style.background = "#fee2e2";
+        return;
+    }
+
+    const options = {
+        enableHighAccuracy: true,
+        timeout: 15000,  // 15 seconds
+        maximumAge: 0
+    };
+
+    console.log("📍 [Location] Calling getCurrentPosition with options:", options);
+
+    navigator.geolocation.getCurrentPosition(
+        // ✅ SUCCESS CALLBACK
+        function(position) {
+            console.log("✅ [Location] Position obtained:", position);
+
+            latitude = position.coords.latitude;
+            longitude = position.coords.longitude;
+
+            console.log("✅ [Location] Coordinates:", {
+                latitude: latitude,
+                longitude: longitude,
+                accuracy: position.coords.accuracy
+            });
+
+            console.log("📡 [Location] Verifying if inside Pune...");
+            statusDiv.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying location...';
+
+            fetch("/verify-location", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ latitude, longitude })
+            })
+            .then(res => {
+                console.log("📥 [Location] Verify response status:", res.status);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                return res.json();
+            })
+            .then(data => {
+                console.log("📊 [Location] Verification result:", data);
+
+                if (data.inside_pune) {
+                    locationVerified = true;
+                    statusDiv.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Location verified: Pune City';
+                    statusDiv.style.background = "#dcfce7";
+
+                    document.getElementById("constituency").disabled = false;
+                    document.getElementById("searchBox").disabled = false;
+
+                    loadConstituencies();
+                    console.log("✅ [Location] Inside Pune - constituencies enabled");
+                } else {
+                    locationVerified = false;
+                    statusDiv.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Outside Pune city limits';
+                    statusDiv.style.background = "#fee2e2";
+                    console.warn("⚠️ [Location] Outside Pune boundaries");
+                }
+            })
+            .catch(error => {
+                console.error("❌ [Location] Verification failed:", error);
+                statusDiv.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Location verification failed';
+                statusDiv.style.background = "#fee2e2";
+            });
+        },
+
+        // ❌ ERROR CALLBACK
+        function(error) {
+            console.error("❌ [Location] Geolocation error:", error);
+            console.error("❌ [Location] Error code:", error.code);
+            console.error("❌ [Location] Error message:", error.message);
+
+            let errorMsg = "";
+            let shouldRetry = false;
+
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    errorMsg = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Location access denied. Click the location icon in address bar and select "Allow".';
+                    console.log("💡 [Location] User denied permission");
+                    break;
+
+                case error.POSITION_UNAVAILABLE:
+                    errorMsg = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Location unavailable. Check GPS/WiFi settings.';
+                    console.log("💡 [Location] Position unavailable - check device settings");
+                    break;
+
+                case error.TIMEOUT:
+                    errorMsg = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Location timeout. Retrying...';
+                    console.log("💡 [Location] Timeout - will retry in 2 seconds");
+                    shouldRetry = true;
+                    break;
+
+                default:
+                    errorMsg = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Location error: ' + error.message;
+            }
+
+            statusDiv.innerHTML = errorMsg;
+            statusDiv.style.background = "#fee2e2";
+
+            if (shouldRetry) {
+                setTimeout(initLocation, 2000);
+            }
+        },
+
+        options
+    );
+}
+
+// ========================================
+// LOAD CONSTITUENCIES
+// ========================================
+let allConstituencies = [];
+
+function loadConstituencies() {
+    console.log("🏛️ [Constituencies] Loading from API...");
+
+    fetch("/api/constituencies")
+        .then(res => {
+            console.log("📥 [Constituencies] Response status:", res.status);
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            return res.json();
+        })
+        .then(data => {
+            console.log("✅ [Constituencies] Loaded:", data.length, "items");
+            if (data.length > 0) {
+                console.log("📋 [Constituencies] Sample:", data[0]);
+            }
+
+            allConstituencies = data;
+            populateDropdown(data);
+        })
+        .catch(error => {
+            console.error("❌ [Constituencies] Failed to load:", error);
+            alert("Failed to load constituencies. Please refresh the page.");
+        });
+}
+
+function populateDropdown(list) {
+    const select = document.getElementById("constituency");
+    select.innerHTML = '<option value="">-- Select Constituency --</option>';
+
+    list.forEach(c => {
+        const option = document.createElement("option");
+        option.value = c.id;
+        option.textContent = c.name;
+        select.appendChild(option);
+    });
+
+    console.log("✅ [Constituencies] Dropdown populated with", list.length, "items");
+}
+
+function filterConstituencies() {
+    const query = document.getElementById("searchBox").value.toLowerCase();
+    const filtered = allConstituencies.filter(c => c.name.toLowerCase().includes(query));
+    populateDropdown(filtered);
+    console.log("🔍 [Constituencies] Filtered to", filtered.length, "items");
+}
+
+// ========================================
+// SUBMIT COMPLAINT WITH VALIDATION
+// ========================================
+function submitComplaint() {
+    console.log("📤 [Submit] Starting complaint submission...");
+
+    const category = document.getElementById("category").value;
+    const description = document.getElementById("description").value;
+    const constituency = document.getElementById("constituency").value;
+    const msgDiv = document.getElementById("msg");
+
+    // ========================================
+    // VALIDATION - CRITICAL CHECKS
+    // ========================================
+
+    console.log("🔍 [Submit] Validating form...");
+    console.log("🔍 [Submit] State:", {
+        category: category || "MISSING",
+        descriptionLength: description.trim().length,
+        locationVerified: locationVerified,
+        latitude: latitude,
+        longitude: longitude,
+        constituency: constituency || "MISSING",
+        imageData: imageData ? "Present (" + Math.round(imageData.length/1024) + " KB)" : "MISSING",
+        cameraReady: cameraReady
+    });
+
+    // 1. Category validation
+    if (!category) {
+        msgDiv.innerText = "⚠️ Please select an issue category";
+        msgDiv.style.color = "red";
+        console.warn("❌ [Submit] Validation failed: No category selected");
+        return;
+    }
+
+    // 2. Description validation
+    if (!description || description.trim().length < 10) {
+        msgDiv.innerText = "⚠️ Please provide a detailed description (minimum 10 characters)";
+        msgDiv.style.color = "red";
+        console.warn("❌ [Submit] Validation failed: Description too short");
+        return;
+    }
+
+    // 3. Location validation
+    if (!locationVerified) {
+        msgDiv.innerText = "⚠️ Location not verified. You must be inside Pune city limits.";
+        msgDiv.style.color = "red";
+        console.warn("❌ [Submit] Validation failed: Location not verified");
+        alert("❌ Location not verified.\n\nPlease ensure:\n1. Location permission is allowed\n2. You are inside Pune city limits\n3. GPS/WiFi is enabled");
+        return;
+    }
+
+    // 4. Coordinates validation
+    if (latitude === null || longitude === null) {
+        msgDiv.innerText = "⚠️ Location coordinates not available";
+        msgDiv.style.color = "red";
+        console.warn("❌ [Submit] Validation failed: No coordinates");
+        alert("❌ Location coordinates missing.\n\nPlease wait for location detection to complete.");
+        return;
+    }
+
+    // 5. Constituency validation
+    if (!constituency) {
+        msgDiv.innerText = "⚠️ Please select your constituency";
+        msgDiv.style.color = "red";
+        console.warn("❌ [Submit] Validation failed: No constituency selected");
+        return;
+    }
+
+    // 6. Image validation - CRITICAL
+    if (!imageData) {
+        msgDiv.innerText = "⚠️ Please capture a photo of the issue";
+        msgDiv.style.color = "red";
+        console.warn("❌ [Submit] Validation failed: No image captured");
+        alert("❌ Photo required.\n\nPlease:\n1. Ensure camera permission is allowed\n2. Wait for camera to initialize\n3. Click 'Capture Photo' button");
+        return;
+    }
+
+    // 7. Camera ready check
+    if (!cameraReady) {
+        msgDiv.innerText = "⚠️ Camera not initialized properly";
+        msgDiv.style.color = "red";
+        console.warn("❌ [Submit] Validation failed: Camera not ready");
+        alert("❌ Camera not ready.\n\nPlease allow camera access and wait for initialization.");
+        return;
+    }
+
+    console.log("✅ [Submit] All validations passed");
+
+    // ========================================
+    // PREPARE PAYLOAD
+    // ========================================
+    const payload = {
+        category,
+        description: description.trim(),
+        latitude,
+        longitude,
+        constituency,
+        image: imageData
+    };
+
+    console.log("📦 [Submit] Payload prepared:", {
+        category,
+        description: description.substring(0, 50) + "...",
+        latitude,
+        longitude,
+        constituency,
+        imageSize: Math.round(imageData.length / 1024) + " KB"
+    });
+
+    msgDiv.innerText = "⏳ Submitting complaint...";
+    msgDiv.style.color = "#6366f1";
+
+    // ========================================
+    // SEND REQUEST
+    // ========================================
+    fetch("/submit-complaint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    })
+    .then(res => {
+        console.log("📥 [Submit] Response status:", res.status);
+        return res.json();
+    })
+    .then(data => {
+        console.log("📊 [Submit] Response data:", data);
+
+        if (data.error) {
+            msgDiv.innerText = "❌ " + data.error;
+            msgDiv.style.color = "red";
+            console.error("❌ [Submit] Server error:", data.error);
+            alert("❌ Submission failed:\n\n" + data.error);
+        } else {
+            console.log("✅ [Submit] Complaint submitted successfully!");
+            console.log("🆔 [Submit] Complaint ID:", data.complaint_id);
+            console.log("🤖 [Submit] AI Classification:", data.ai_classification);
+
+            msgDiv.innerText = "✅ Success!";
+            msgDiv.style.color = "#10b981";
+
+            alert("✅ Complaint submitted successfully!\n\nComplaint ID: " + data.complaint_id);
+
+            // Redirect to dashboard
+            window.location.href = "/citizen-dashboard";
+        }
+    })
+    .catch(error => {
+        console.error("❌ [Submit] Network error:", error);
+        msgDiv.innerText = "❌ Network error. Please check your connection.";
+        msgDiv.style.color = "red";
+        alert("❌ Network error:\n\n" + error.message + "\n\nPlease check your internet connection and try again.");
+    });
+}
+</script>
+
+</body>
+</html>

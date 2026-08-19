@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera & Location Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #8e2157;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #701a44;
+        }
+        #video {
+            width: 100%;
+            max-width: 640px;
+            background: #000;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        #console {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Camera & Location Diagnostic Tool</h1>
+    <p>Use this page to test if your browser supports camera and location access.</p>
+
+    <div class="test-section">
+        <h2>📷 Camera Test</h2>
+        <button onclick="testCamera()">Test Camera Access</button>
+        <div id="camera-status"></div>
+        <video id="video" autoplay playsinline muted style="display:none;"></video>
+    </div>
+
+    <div class="test-section">
+        <h2>📍 Location Test</h2>
+        <button onclick="testLocation()">Test Location Access</button>
+        <div id="location-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🖥️ Console Output</h2>
+        <div id="console"></div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const consoleDiv = document.getElementById('console');
+            const timestamp = new Date().toLocaleTimeString();
+            consoleDiv.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+            console.log(message);
+        }
+
+        async function testCamera() {
+            const statusDiv = document.getElementById('camera-status');
+            const video = document.getElementById('video');
+            
+            statusDiv.innerHTML = '<div class="status info">⏳ Requesting camera permission...</div>';
+            log('📷 Starting camera test...');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusDiv.innerHTML = '<div class="status error">❌ Camera API not supported in this browser</div>';
+                log('❌ getUserMedia not available');
+                return;
+            }
+
+            try {
+                log('📷 Calling getUserMedia...');
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                
+                log('✅ Camera permission granted!');
+                video.srcObject = stream;
+                video.style.display = 'block';
+                await video.play();
+                
+                statusDiv.innerHTML = '<div class="status success">✅ Camera working! You should see video feed below.</div>';
+                log('✅ Video playing successfully');
+                
+            } catch (error) {
+                log(`❌ Camera error: ${error.name} - ${error.message}`);
+                let errorMsg = '';
+                
+                switch(error.name) {
+                    case 'NotAllowedError':
+                        errorMsg = '❌ Permission denied. Click the camera icon in address bar and allow access.';
+                        break;
+                    case 'NotFoundError':
+                        errorMsg = '❌ No camera found on this device.';
+                        break;
+                    case 'NotReadableError':
+                        errorMsg = '❌ Camera is in use by another application.';
+                        break;
+                    default:
+                        errorMsg = `❌ Error: ${error.message}`;
+                }
+                
+                statusDiv.innerHTML = `<div class="status error">${errorMsg}</div>`;
+            }
+        }
+
+        function testLocation() {
+            const statusDiv = document.getElementById('location-status');
+            
+            statusDiv.innerHTML = '<div class="status info">⏳ Requesting location permission...</div>';
+            log('📍 Starting location test...');
+
+            if (!navigator.geolocation) {
+                statusDiv.innerHTML = '<div class="status error">❌ Geolocation not supported in this browser</div>';
+                log('❌ Geolocation API not available');
+                return;
+            }
+
+            log('📍 Calling getCurrentPosition...');
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    log(`✅ Location obtained: ${position.coords.latitude}, ${position.coords.longitude}`);
+                    statusDiv.innerHTML = `
+                        <div class="status success">
+                            ✅ Location detected!<br>
+                            Latitude: ${position.coords.latitude.toFixed(6)}<br>
+                            Longitude: ${position.coords.longitude.toFixed(6)}<br>
+                            Accuracy: ${position.coords.accuracy.toFixed(0)} meters
+                        </div>
+                    `;
+                },
+                (error) => {
+                    log(`❌ Location error: ${error.code} - ${error.message}`);
+                    let errorMsg = '';
+                    
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg = '❌ Permission denied. Click the location icon in address bar and allow access.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg = '❌ Location unavailable. Enable GPS/WiFi.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMsg = '❌ Location request timed out.';
+                            break;
+                        default:
+                            errorMsg = `❌ Error: ${error.message}`;
+                    }
+                    
+                    statusDiv.innerHTML = `<div class="status error">${errorMsg}</div>`;
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // Auto-run diagnostics on page load
+        window.addEventListener('load', () => {
+            log('🚀 Diagnostic tool loaded');
+            log(`Browser: ${navigator.userAgent}`);
+            log(`Camera API available: ${navigator.mediaDevices !== undefined}`);
+            log(`Geolocation API available: ${navigator.geolocation !== undefined}`);
+        });
+    </script>
+</body>
+</html>
+

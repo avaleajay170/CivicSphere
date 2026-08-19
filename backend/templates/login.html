@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CivicSphere PMC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root[data-theme="light"] {
+            --pmc-maroon: #8e2157;
+            --pmc-gold: #f3af3d;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #1e293b;
+            --input-bg: #ffffff;
+            --input-border: #e2e8f0;
+            --glass-border: rgba(255, 255, 255, 0.5);
+        }
+
+        :root[data-theme="dark"] {
+            --pmc-maroon: #ff7eba;
+            --pmc-gold: #f3af3d;
+            --card-bg: rgba(15, 23, 42, 0.85);
+            --text-main: #f1f5f9;
+            --input-bg: #1e293b;
+            --input-border: #334155;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            /* Background matches Home Page */
+            background: linear-gradient(rgba(142,33,87,0.4), rgba(0,0,0,0.7)), 
+                       url("{{ url_for('static', filename='images/CivicShpere_BG.png') }}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* --- UNIFIED HEADER (from Home Page) --- */
+        .main-header {
+            background: white;
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #8e2157;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .pmc-logo { height: 60px; object-fit: contain; }
+        .logo-box h1 { font-size: 1.1rem; color: #8e2157; font-weight: 800; line-height: 1.1; }
+        .logo-box p { font-size: 0.65rem; color: #64748b; text-transform: uppercase; font-weight: 600; }
+
+        /* --- THEME TOGGLE --- */
+        .theme-toggle {
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #8e2157;
+            background: #f1f5f9;
+            padding: 8px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* --- LOGIN CENTERED CONTENT --- */
+        .page-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .header-section { margin-bottom: 25px; }
+        .header-section h2 { font-size: 1.5rem; font-weight: 800; color: var(--pmc-maroon); margin-bottom: 5px; }
+        .header-section p { font-size: 0.9rem; color: var(--text-main); opacity: 0.8; }
+
+        /* --- FORM ELEMENTS --- */
+        .input-group { text-align: left; margin-bottom: 18px; }
+        .input-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main); text-transform: uppercase; }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .input-group input:focus { border-color: var(--pmc-maroon); ring: 2px var(--pmc-maroon); }
+
+        /* --- BUTTON --- */
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--pmc-maroon);
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(142, 33, 87, 0.3);
+        }
+
+        .login-btn:hover { background: #701a44; transform: translateY(-2px); }
+
+        #msg { height: 20px; font-size: 0.85rem; margin-top: 15px; font-weight: 600; }
+
+        .signup-text { margin-top: 20px; font-size: 0.9rem; color: var(--text-main); }
+        .signup-text a { color: var(--pmc-maroon); text-decoration: none; font-weight: 700; }
+
+        @media (max-width: 480px) {
+            .logo-box { display: none; }
+            .login-container { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo-area">
+            <img src="images/PMC_LOGO.jpg" alt="PMC Logo" class="pmc-logo">
+            <div class="logo-box">
+                <h1>पुणे महानगरपालिका</h1>
+                <p>Pune Municipal Corporation</p>
+            </div>
+        </div>
+
+        <div class="theme-toggle" onclick="toggleTheme()">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+        </div>
+    </header>
+
+    <div class="page-content">
+        <div class="login-container">
+            <div class="header-section">
+                <i class="fa-solid fa-shield-halved" style="font-size: 2.5rem; color: var(--pmc-maroon); margin-bottom: 10px;"></i>
+                <h2>Portal Login</h2>
+                <p>Access CivicSphere Redressal System</p>
+            </div>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email">
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="••••••••">
+            </div>
+
+            <div class="input-group">
+                <label>Access Role</label>
+                <select id="role">
+                    <option value="citizen">Citizen</option>
+                    <option value="ward_admin">Ward Administrator</option>
+                    <option value="pmc_admin">PMC Administrator</option>
+                </select>
+            </div>
+
+            <button class="login-btn" onclick="login()">Sign In</button>
+
+            <p id="msg"></p>
+
+            <div class="signup-text">
+                New Citizen? <a href="/signup">Create an account</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const target = current === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', target);
+            localStorage.setItem('theme', target);
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        function login() {
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const role = document.getElementById("role").value;
+            const msg = document.getElementById("msg");
+
+            msg.style.color = "var(--pmc-maroon)";
+            msg.innerText = "Authenticating...";
+
+            fetch("/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, role })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    msg.style.color = "#ef4444";
+                    msg.innerText = data.error;
+                } else {
+                    localStorage.setItem("user", JSON.stringify(data.user));
+                    window.location.href = data.user.role === "citizen" ? "/citizen-dashboard" : 
+                                          data.user.role === "ward_admin" ? "/ward-dashboard" : "/pmc-dashboard";
+                }
+            })
+            .catch(() => {
+                msg.style.color = "#ef4444";
+                msg.innerText = "Server error. Try again.";
+            });
+        }
+    </script>
+</body>
+</html>
